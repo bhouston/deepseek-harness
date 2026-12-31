@@ -671,7 +671,10 @@ function localDate(epoch: number, timeZone: string): Temporal.PlainDate {
 /** Recognize one of the rule's explicit ISO weekdays on a local calendar date. */
 type WeekdayMatch = (date: Temporal.PlainDate) => boolean
 
-/** Skip every local date; used by a rule that selects by time alone. */
+/**
+ * Skip every local date; used by a rule that selects by time alone.
+ * @ensures result
+ */
 const EVERY_DATE: WeekdayMatch = () => true
 
 /** Select the explicit ISO weekdays of one normalized weekly rule. */

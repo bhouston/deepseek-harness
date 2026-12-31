@@ -60,6 +60,10 @@ export interface CredentialFormat {
   readonly max: number
 }
 
+/**
+ * @ensures result.literal === literal && result.kind === PREFIXED && Object.is(result.shape, shape) && Object.is(result.run, run)
+ * @ensures Object.is(result.min, min) && Object.is(result.max, max)
+ */
 const prefixed = (literal: string, shape: number, run: number, min: number, max = 0): CredentialFormat =>
   ({ literal, kind: PREFIXED, shape, run, min, max })
 
