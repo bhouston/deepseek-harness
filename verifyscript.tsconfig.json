@@ -27,6 +27,7 @@
     "verifyscript.d.ts",
     "packages/fs/*/src",
     "packages/schedule/*/src",
-    "packages/util/*/src"
+    "packages/util/*/src",
+    "packages/util/*/benchmarks"
   ]
 }
