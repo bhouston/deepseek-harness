@@ -58,8 +58,18 @@ function buildTables(): FormatTables {
   }
 }
 
+/**
+ * Class bits of each ASCII code unit.
+ * @ensures result[47] === 0 && result[64] === 0
+ * @ensures result[58] === PASSWORD
+ */
 function charClasses(): Uint16Array {
   const classes = new Uint16Array(128)
+  /**
+   * @invariant Number.isInteger(code) && 0 <= code && code <= 128
+   * @invariant implies(code > 47, classes[47] === 0) && implies(code > 64, classes[64] === 0)
+   * @invariant implies(code > 58, classes[58] === PASSWORD)
+   */
   for (let code = 0; code < 128; code++) {
     const upper = code >= 65 && code <= 90
     const lower = code >= 97 && code <= 122

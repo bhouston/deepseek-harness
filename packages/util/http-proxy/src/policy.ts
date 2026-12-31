@@ -278,6 +278,7 @@ export function isLoopbackHost(hostname: string): boolean {
  * @param noProxy - the effective bypass list.
  * @param url - the request URL.
  * @returns true when the URL must bypass the proxy.
+ * @ensures implies(noProxy === '' || noProxy === ',', !result)
  */
 export function bypassesProxy(noProxy: string, url: URL): boolean {
   // `URL.hostname` keeps the brackets around an IPv6 literal, while a bypass entry may be written
