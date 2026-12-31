@@ -81,7 +81,8 @@ export class Logger {
     return `\u001b[3${code < 8 ? code : '8;5;' + code}${exporter.colors >= 2 ? decoration : ''}m${value}\u001b[0m`
   }
 
-  static code(name: string, level?: false | number) {
+  static code(name: string, level?: false | number): number
+  static code(name: string, level?: false | number): number | undefined {
     let hash = 0
     for (let i = 0; i < name.length; i++) {
       hash = ((hash << 3) - hash) + name.charCodeAt(i) + 13
