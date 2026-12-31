@@ -62,10 +62,18 @@ interface WindowAccumulator {
   truncatedByBytes: boolean
 }
 
+/**
+ * @ensures result.lines.length === 0 && result.totalLines === 0 && result.outputBytes === 0 && !result.truncatedByBytes
+ */
 function newAccumulator(): WindowAccumulator {
   return { lines: [], totalLines: 0, outputBytes: 0, truncatedByBytes: false }
 }
 
+/**
+ * @requires Number.isSafeInteger(maxLineLength) && maxLineLength >= 0
+ * @ensures implies(line.length <= maxLineLength, result === line)
+ * @ensures implies(line.length > maxLineLength, result === line.slice(0, maxLineLength) + '... (line truncated to ' + String(maxLineLength) + ' chars)')
+ */
 function truncateLine(line: string, maxLineLength: number): string {
   return line.length > maxLineLength ? `${line.substring(0, maxLineLength)}... (line truncated to ${maxLineLength} chars)` : line
 }
@@ -74,6 +82,11 @@ function lineByteSize(line: string, currentLineCount: number): number {
   return Buffer.byteLength(line, 'utf8') + (currentLineCount > 0 ? 1 : 0)
 }
 
+/**
+ * @requires Number.isSafeInteger(acc.totalLines) && acc.totalLines >= 0
+ * @ensures implies(result, !acc.truncatedByBytes && acc.lines.length < request.limit)
+ * @ensures implies(acc.totalLines + 1 < request.offset, !result)
+ */
 function wantsNextLine(acc: WindowAccumulator, request: ReadWindow): boolean {
   return !acc.truncatedByBytes && acc.totalLines + 1 >= request.offset && acc.lines.length < request.limit
 }
@@ -93,6 +106,10 @@ function consumeLine(acc: WindowAccumulator, rawLine: string, request: ReadWindo
   acc.lines.push({ number: acc.totalLines, text })
 }
 
+/**
+ * @ensures implies(!line.endsWith('\r'), result === line)
+ * @ensures implies(line.endsWith('\r'), result.length === line.length - 1 && line.startsWith(result))
+ */
 function stripCarriageReturn(line: string): string {
   return line.endsWith('\r') ? line.slice(0, -1) : line
 }

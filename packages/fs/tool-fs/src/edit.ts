@@ -62,6 +62,8 @@ export function parseEditArgs(args: { file_path: string; old_string: string; new
  * @param displayPath - the backend-resolved path shown to the model.
  * @param replaceAll - selects the all-occurrences wording over the single-replacement one.
  * @returns the confirmation sentence the model sees as the tool result.
+ * @ensures implies(replaceAll, result === 'The file ' + displayPath + ' has been updated. All occurrences were successfully replaced.')
+ * @ensures implies(!replaceAll, result === 'The file ' + displayPath + ' has been updated successfully.')
  */
 export function formatEditOutput(displayPath: string, replaceAll: boolean): string {
   return replaceAll

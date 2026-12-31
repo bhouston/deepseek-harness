@@ -134,6 +134,8 @@ function cronFieldValues(raw: string, spec: CronFieldSpec): number[] {
  * @param values - matched value set the parser always fills.
  * @param index - index the caller derived from that set.
  * @returns the value at that index.
+ * @numeric int
+ * @ensures 0 <= index && index < values.length && result === values[index]
  */
 function cronFieldValueAt(values: readonly number[], index: number): number {
   const value = values[index]
@@ -145,6 +147,10 @@ function cronFieldValueAt(values: readonly number[], index: number): number {
 /** Encode one matched value set as the shortest equivalent comma-separated cron field.
  * @param values - Matched values in ascending order.
  * @returns Field text that re-parses to exactly `values`, never spelled with a leading `*`.
+ * @numeric int
+ * @requires values.length >= 1 && values.every(value => 0 <= value && value <= 59)
+ * @ensures result !== ''
+ * @ensures implies(values.length === 1, result === String(values[0]))
  */
 function encodeCronField(values: readonly number[]): string {
   const first = cronFieldValueAt(values, 0)
@@ -152,6 +158,10 @@ function encodeCronField(values: readonly number[]): string {
   const last = cronFieldValueAt(values, values.length - 1)
   const step = cronFieldValueAt(values, 1) - first
   let uniform = true
+  /**
+   * @invariant 2 <= index
+   * @decreases values.length - index
+   */
   for (let index = 2; index < values.length; index += 1) {
     if (cronFieldValueAt(values, index) - cronFieldValueAt(values, index - 1) !== step) {
       uniform = false
@@ -164,6 +174,11 @@ function encodeCronField(values: readonly number[]): string {
   }
   const parts: string[] = []
   let runStart = first
+  /**
+   * @invariant 1 <= index && index <= values.length
+   * @invariant 0 <= runStart && runStart <= 59 && parts.length < index
+   * @decreases values.length - index
+   */
   for (let index = 1; index < values.length; index += 1) {
     const current = cronFieldValueAt(values, index)
     const previous = cronFieldValueAt(values, index - 1)
@@ -181,9 +196,17 @@ function encodeCronField(values: readonly number[]): string {
  * @param spec - Field range and canonical maximum.
  * @param step - Positive step of the walk.
  * @returns Ascending values `step` produces from the minimum.
+ * @numeric int
+ * @requires 0 <= spec.min && spec.min <= 1 && spec.min <= spec.max && spec.max <= 59
+ * @requires 1 <= step && step <= 60
+ * @ensures result.length >= 1
  */
 function starWalk(spec: CronFieldSpec, step: number): number[] {
   const walked = new Set<number>()
+  /**
+   * @invariant spec.min <= value && (value === spec.min || walked.size >= 1)
+   * @decreases spec.max + step - value
+   */
   for (let value = spec.min; value <= spec.max; value += step) {
     walked.add(spec.canonicalMax !== spec.max && value === spec.max ? spec.min : value)
   }

@@ -85,6 +85,8 @@ export function patchToolValue(report: PatchExecutionReport): PatchToolValue {
  * Identify a stopped commit, including cancellation before the next operation.
  * @param value - canonical patch result.
  * @returns whether the patch did not finish every operation.
+ * @ensures implies(value.cancelled, result)
+ * @ensures implies(!value.cancelled && value.operations.length === 0, !result)
  */
 export function patchStopped(value: PatchToolValue): boolean {
   return value.cancelled || value.operations.some(operation => operation.status !== 'completed')

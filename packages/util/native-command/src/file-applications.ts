@@ -105,7 +105,11 @@ function parseMacApplications(value: unknown): readonly MacApplication[] {
   })
 }
 
-/** Validate one optional string field value of a macOS entry; missing fields, null, and empty strings read as null. */
+/**
+ * Validate one optional string field value of a macOS entry; missing fields, null, and empty strings read as null.
+ * @ensures implies(field === null || field === '', result === null)
+ * @ensures implies(field !== null && field !== '', result === field)
+ */
 function macField(field: unknown): string | null {
   if (field === null) return null
   if (typeof field !== 'string') throw new Error('Invalid native application entry')

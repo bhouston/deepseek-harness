@@ -66,6 +66,7 @@ export interface DispatcherOptions {
  * Translate the optional policy into undici's Agent option, preserving its own default when unset.
  * @param options - dispatcher choices.
  * @returns the allowH2 fragment to spread into every Agent and ProxyAgent.
+ * @ensures implies(options.allowH2 === undefined, result.allowH2 === undefined)
  */
 function h2Options(options: DispatcherOptions): { readonly allowH2?: boolean } {
   return options.allowH2 === undefined ? {} : { allowH2: options.allowH2 }

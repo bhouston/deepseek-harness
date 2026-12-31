@@ -280,7 +280,11 @@ function parseLocalAt(value: LocalAtInput): LocalCalendarTime {
   return parsed.time
 }
 
-/** Map one shared local-calendar rejection onto the stable Schedule diagnostic. */
+/**
+ * Map one shared local-calendar rejection onto the stable Schedule diagnostic.
+ * @ensures implies(reason === 'not_a_calendar_date', result === 'The at value must be a real ISO calendar date and time.')
+ * @ensures result !== ''
+ */
 function localCalendarDiagnostic(reason: LocalCalendarRejection): string {
   switch (reason) {
     case 'malformed':

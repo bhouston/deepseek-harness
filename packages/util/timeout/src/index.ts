@@ -24,6 +24,9 @@ export class TimeoutReason extends Error {
 /** Largest delay Node schedules without clamping it to one millisecond. */
 export const MAX_TIMER_DELAY_MS = 2_147_483_647
 
+/**
+ * @ensures 0 < timeoutMs && timeoutMs <= 2147483647
+ */
 function assertTimerDelay(timeoutMs: number, name: string): void {
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > MAX_TIMER_DELAY_MS) {
     throw new Error(`${name} must be a positive finite number no greater than ${MAX_TIMER_DELAY_MS}`)
@@ -41,6 +44,10 @@ function assertTimerDelay(timeoutMs: number, name: string): void {
  * @param name Field name used in the thrown message (so the caller sees which input was
  *   bad).
  * @returns The effective timeout in milliseconds: `min(requested ?? def, max)`.
+ * @requires !Number.isNaN(def) && !Number.isNaN(max)
+ * @ensures result <= max
+ * @ensures implies(requested === undefined, result === Math.min(def, max))
+ * @ensures implies(requested !== undefined, Number.isFinite(requested) && requested > 0 && result === Math.min(requested, max))
  */
 export function clampTimeout(
   requested: number | undefined,

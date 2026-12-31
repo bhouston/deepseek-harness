@@ -31,19 +31,38 @@ Notes for using the \`str_replace\` command:
 * The \`new_str\` parameter should contain the edited lines that should replace the \`old_str\`
 `.trim()
 
+/**
+ * @requires Number.isSafeInteger(maxOutputChars) && maxOutputChars >= 0
+ * @ensures implies(content.length <= maxOutputChars, result === content)
+ */
 function maybeTruncate(content: string, maxOutputChars: number): string {
   return content.length <= maxOutputChars
     ? content
     : truncateWithoutSplittingSurrogatePair(content, maxOutputChars) + TRUNCATED_MESSAGE
 }
 
+/**
+ * @ensures (result === 0) === (left === right)
+ * @ensures (result === -1) === (left < right)
+ * @ensures result === -1 || result === 0 || result === 1
+ */
 function codepointCompare(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0
 }
 
+/**
+ * @requires search !== ''
+ * @ensures (result.length === 0) === !content.includes(search)
+ */
 function matchOffsets(content: string, search: string): number[] {
   const offsets: number[] = []
   let offset = 0
+  /**
+   * @invariant 0 <= offset && offset <= content.length
+   * @invariant offsets.length <= offset
+   * @invariant offsets.length === 0 ? offset === 0 : content.includes(search)
+   * @decreases content.length - offset
+   */
   while (true) {
     const match = content.indexOf(search, offset)
     if (match < 0) return offsets
@@ -52,12 +71,26 @@ function matchOffsets(content: string, search: string): number[] {
   }
 }
 
+/**
+ * @ensures result.length === offsets.length
+ * @ensures result.every(line => 1 <= line && line <= content.length + 1)
+ */
 function lineNumbersAt(content: string, offsets: readonly number[]): number[] {
   const numbers: number[] = []
   let line = 1
   let cursor = 0
+  /**
+   * @invariant 0 <= cursor && cursor <= content.length && 1 <= line && line <= cursor + 1
+   * @invariant 0 <= index && index <= offsets.length && numbers.length === index
+   * @invariant numbers.every(value => 1 <= value && value <= content.length + 1)
+   * @decreases offsets.length - index
+   */
   for (let index = 0; index < offsets.length; index += 1) {
     const offset = offsets[index] ?? 0
+    /**
+     * @invariant 0 <= cursor && cursor <= content.length && 1 <= line && line <= cursor + 1
+     * @decreases content.length - cursor
+     */
     while (cursor < offset && cursor < content.length) {
       if (content[cursor] === '\n') line += 1
       cursor += 1

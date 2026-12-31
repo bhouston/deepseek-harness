@@ -9,16 +9,31 @@ import type { ApplyHunksResult, PatchHunk } from './types.ts'
 /** Unicode White_Space, all in the BMP. */
 const WHITE_SPACE = /[\t-\r \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/
 
+/**
+ * @ensures value.includes(result)
+ * @ensures implies(!leading, value.startsWith(result))
+ */
 function trimWhitespace(value: string, leading: boolean): string {
   let start = 0
   let end = value.length
   if (leading) {
+    /**
+     * @invariant 0 <= start && start <= end
+     * @decreases end - start
+     */
     while (start < end && WHITE_SPACE.test(value.charAt(start))) start++
   }
+  /**
+   * @invariant start <= end && end <= value.length
+   * @decreases end - start
+   */
   while (end > start && WHITE_SPACE.test(value.charAt(end - 1))) end--
   return value.slice(start, end)
 }
 
+/**
+ * @ensures implies(value === '', result === '')
+ */
 function normalizePunctuation(value: string): string {
   return trimWhitespace(value, true)
     .replace(/[\u2010-\u2015\u2212]/g, '-')

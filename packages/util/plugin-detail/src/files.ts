@@ -60,6 +60,7 @@ const README_PATTERN = /^readme(?:\.md|\.markdown)?$/iu
  * @param dir - directory relative to the root, `''` for the root.
  * @param name - path relative to `dir`.
  * @returns the joined path.
+ * @ensures result === (dir === '' ? name : dir + '/' + name)
  */
 export function joinPath(dir: string, name: string): string {
   return dir === '' ? name : `${dir}/${name}`
@@ -238,10 +239,16 @@ export function npmFileSourceOrder(configured: readonly NpmFileSource[], preferr
  * Percent-encode each segment of a `/`-separated path for a URL.
  * @param path - the path.
  * @returns the encoded path.
+ * @ensures implies(path === '', result === '')
  */
 export function encodePath(path: string): string {
   const segments = path.split('/')
   let encoded = encodeURIComponent(segments[0] ?? '')
+  /**
+   * @invariant 1 <= index && index <= segments.length
+   * @invariant path !== '' || encoded === ''
+   * @decreases segments.length - index
+   */
   for (let index = 1; index < segments.length; index += 1) encoded += `/${encodeURIComponent(segments[index] ?? '')}`
   return encoded
 }

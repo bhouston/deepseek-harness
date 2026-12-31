@@ -43,29 +43,51 @@ export type FileAddress =
 /** The scheme and type every file address opens with. */
 const FILE_ADDRESS_PREFIX = 'dsh-resource://file/'
 
-/** Component-encode one id or path segment, keeping `:` literal for drive letters. */
+/**
+ * Component-encode one id or path segment, keeping `:` literal for drive letters.
+ * @ensures implies(segment === '', result === '')
+ */
 function encodeSegment(segment: string): string {
   return encodeURIComponent(segment).replace(/%3A/gi, ':')
 }
 
-/** Encode a `/`-separated path segment by segment. */
+/**
+ * Encode a `/`-separated path segment by segment.
+ * @ensures implies(path === '', result === '')
+ */
 function encodePath(path: string): string {
   const segments = path.split('/')
   let encoded = encodeSegment(segments[0] ?? '')
+  /**
+   * @invariant 1 <= index && index <= segments.length
+   * @invariant path !== '' || encoded === ''
+   * @decreases segments.length - index
+   */
   for (let index = 1; index < segments.length; index += 1) encoded += `/${encodeSegment(segments[index] ?? '')}`
   return encoded
 }
 
-/** Whether a decoded first path segment is a Windows drive (`C:`). */
+/**
+ * Whether a decoded first path segment is a Windows drive (`C:`).
+ * @ensures result === (segment !== undefined && segment.length === 2 && segment[1] === ':' && /^[A-Za-z]/.test(segment))
+ */
 function isDriveSegment(segment: string | undefined): boolean {
   return segment !== undefined && /^[A-Za-z]:$/.test(segment)
 }
 
 /**
  * Drop every leading `./` of a `/`-separated path.
+ * @ensures path.endsWith(result)
+ * @ensures !result.startsWith('./')
+ * @ensures implies(!path.startsWith('./'), result === path)
  */
 function withoutLeadingDots(path: string): string {
   let start = 0
+  /**
+   * @invariant 0 <= start && start <= path.length
+   * @invariant start === 0 || path.startsWith('./')
+   * @decreases path.length - start
+   */
   while (path.startsWith('./', start)) start += 2
   return path.slice(start)
 }
@@ -76,6 +98,7 @@ function withoutLeadingDots(path: string): string {
  * @param path - absolute or workspace-relative path; backslashes are normalized to `/`, and leading `./` prefixes are dropped.
  * @param hostId - non-local execution host identifier; omit for the local filesystem.
  * @returns the `dsh-resource://file/session/<sessionId>/<path>[?host=<hostId>]` address.
+ * @ensures result.startsWith('dsh-resource://file/session/')
  */
 export function sessionFileAddress(sessionId: string, path: string, hostId?: string): string {
   const normalized = withoutLeadingDots(path.replace(/\\/g, '/'))
@@ -88,6 +111,8 @@ export function sessionFileAddress(sessionId: string, path: string, hostId?: str
  * @param path - absolute path; backslashes are normalized to `/` and the leading `/` is dropped,
  *   except that a UNC path (`\\server\share`) keeps one empty first segment.
  * @returns the `dsh-resource://file/absolute/<path>` address.
+ * @ensures result.startsWith('dsh-resource://file/absolute/')
+ * @ensures implies(path.startsWith('//'), result.startsWith('dsh-resource://file/absolute//'))
  */
 export function absoluteFileAddress(path: string): string {
   const normalized = path.replace(/\\/g, '/')
@@ -96,7 +121,11 @@ export function absoluteFileAddress(path: string): string {
   return `${FILE_ADDRESS_PREFIX}absolute/${unc ? '/' : ''}${encodePath(absolute)}`
 }
 
-/** Read and decode the `host` query parameter when present before any `#` fragment. */
+/**
+ * Read and decode the `host` query parameter when present before any `#` fragment.
+ * @ensures result !== ''
+ * @requires -1 <= suffixStart && suffixStart < address.length && Number.isInteger(suffixStart)
+ */
 function parseHostQuery(address: string, suffixStart: number): string | undefined {
   if (suffixStart === -1 || address[suffixStart] !== '?') return undefined
   const hash = address.indexOf('#', suffixStart + 1)

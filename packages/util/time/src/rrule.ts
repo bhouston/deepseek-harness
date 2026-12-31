@@ -186,7 +186,10 @@ function ruleParts(line: string): ReadonlyMap<string, string> {
   return parts
 }
 
-/** Recognize a FREQ value that this module enumerates. */
+/**
+ * Recognize a FREQ value that this module enumerates.
+ * @ensures result === (value === 'MINUTELY' || value === 'HOURLY' || value === 'DAILY' || value === 'WEEKLY' || value === 'MONTHLY' || value === 'YEARLY')
+ */
 function isFrequency(value: string): value is Frequency {
   return Object.hasOwn(CYCLE_PERIODS, value)
 }
@@ -321,7 +324,11 @@ function checkCombination(values: RuleValues): void {
   }
 }
 
-/** Return an upper bound on BYDAY days in one month or year, or Infinity without BYDAY. */
+/**
+ * Return an upper bound on BYDAY days in one month or year, or Infinity without BYDAY.
+ * @requires 0 <= perWeekday && perWeekday <= 53
+ * @ensures implies(byDay === undefined, result === Infinity)
+ */
 function byDayDays(byDay: ByDayCounts | undefined, perWeekday: number): number {
   return byDay === undefined ? Infinity : byDay.ordinals + perWeekday * (byDay.entries - byDay.ordinals)
 }
@@ -410,7 +417,15 @@ function startDefaults(values: RuleValues, start: number): ReadonlyMap<string, s
   return defaults
 }
 
-/** Return the greatest common divisor of two positive safe integers. */
+/**
+ * Return the greatest common divisor of two positive safe integers.
+ * @numeric int
+ * @requires left >= 1 && right >= 0
+ * @decreases right
+ * @ensures 1 <= result
+ * @ensures result <= left || result <= right
+ * @ensures implies(right === 0, result === left)
+ */
 function gcd(left: number, right: number): number {
   return right === 0 ? left : gcd(right, left % right)
 }
@@ -475,28 +490,55 @@ function basic(epoch: number): string {
   return new Date(epoch).toISOString().replaceAll('-', '').replaceAll(':', '').slice(0, 15)
 }
 
-/** Return the epoch day of UTC-shaped epoch milliseconds. */
+/**
+ * Return the epoch day of UTC-shaped epoch milliseconds.
+ * @numeric int
+ * @requires Math.abs(epoch) <= 253_402_300_799_999
+ * @ensures result * 86_400_000 <= epoch && epoch < (result + 1) * 86_400_000
+ */
 function dayOf(epoch: number): number {
   return Math.floor(epoch / DAY_MS)
 }
 
-/** Return the epoch day of the week start at or before an epoch day; epoch day 0 is a Thursday. */
+/**
+ * Return the epoch day of the week start at or before an epoch day; epoch day 0 is a Thursday.
+ * @numeric int
+ * @requires Math.abs(day) <= 100_000_000
+ * @requires 0 <= weekStart && weekStart <= 6
+ * @ensures day - 6 <= result && result <= day
+ * @ensures (((result + 3) % 7) + 7) % 7 === weekStart
+ */
 function weekStartDay(day: number, weekStart: number): number {
   return day - ((((day + 3 - weekStart) % 7) + 7) % 7)
 }
 
-/** Return the absolute month number of UTC-shaped epoch milliseconds. */
+/**
+ * Return the absolute month number of UTC-shaped epoch milliseconds.
+ * @requires Number.isInteger(epoch) && Math.abs(epoch) <= 8640000000000000
+ * @ensures Number.isSafeInteger(result) && -4_000_000 <= result && result <= 4_000_000
+ */
 function monthOf(epoch: number): number {
   const date = new Date(epoch)
   return date.getUTCFullYear() * 12 + date.getUTCMonth()
 }
 
-/** Return the year of UTC-shaped epoch milliseconds. */
+/**
+ * Return the year of UTC-shaped epoch milliseconds.
+ * @requires Number.isInteger(epoch) && Math.abs(epoch) <= 8640000000000000
+ * @ensures Number.isSafeInteger(result) && -300_000 <= result && result <= 300_000
+ */
 function yearOf(epoch: number): number {
   return new Date(epoch).getUTCFullYear()
 }
 
-/** Return the latest point `origin + k * step` at or before value. */
+/**
+ * Return the latest point `origin + k * step` at or before value.
+ * @numeric int
+ * @requires Math.abs(origin) <= 253_402_300_799_999 && Math.abs(value) <= 253_402_300_799_999
+ * @requires 1 <= step && step <= 1_000_000_000_000
+ * @ensures result <= value && value - result < step
+ * @ensures (result - origin) % step === 0
+ */
 function floorStep(origin: number, value: number, step: number): number {
   return origin + Math.floor((value - origin) / step) * step
 }

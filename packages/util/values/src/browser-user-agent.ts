@@ -26,6 +26,7 @@ const browserTokens: readonly (readonly [string, RegExp])[] = [
  * Omit generic and reduced-UA model placeholders while preserving disclosed model codes.
  * @param model - a browser-disclosed or UA-extracted model.
  * @returns a nonempty model or undefined when it does not identify a model.
+ * @ensures implies(model === undefined || model === '', result === undefined)
  */
 export function readBrowserModel(model: string | undefined): string | undefined {
   const value = model?.trim()

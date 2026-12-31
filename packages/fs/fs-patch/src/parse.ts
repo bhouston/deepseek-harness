@@ -25,13 +25,22 @@ export class PatchParseError extends Error {
   }
 }
 
-/** Scan the ends to avoid regex backtracking over long interior whitespace. */
+/**
+ * Scan the ends to avoid regex backtracking over long interior whitespace.
+ * @ensures value.includes(result)
+ * @ensures result === '' || !WHITE_SPACE.test(result.charAt(result.length - 1))
+ * @ensures result === '' || !WHITE_SPACE.test(result.charAt(0))
+ */
 function trim(value: string): string {
   let start = 0
   while (start < value.length && WHITE_SPACE.test(value.charAt(start))) start++
   return trimEnd(value.slice(start))
 }
 
+/**
+ * @ensures value.startsWith(result)
+ * @ensures result === '' || !WHITE_SPACE.test(result.charAt(result.length - 1))
+ */
 function trimEnd(value: string): string {
   let end = value.length
   while (end > 0 && WHITE_SPACE.test(value.charAt(end - 1))) end--
@@ -67,6 +76,9 @@ function patchLines(patch: string): InputLine[] {
     : line)
 }
 
+/**
+ * @ensures result === (hunk.oldLines.length + hunk.newLines.length === 0)
+ */
 function emptyHunk(hunk: PatchHunk): boolean {
   return hunk.oldLines.length === 0 && hunk.newLines.length === 0
 }
@@ -82,6 +94,9 @@ function ensureUpdate(operation: PatchOperation | undefined, lineNumber: number)
   }
 }
 
+/**
+ * @ensures Object.is(result.lineNumber, lineNumber) && result.oldLines.length === 0 && result.newLines.length === 0 && !result.isEndOfFile
+ */
 function newHunk(lineNumber: number): PatchHunk {
   return { lineNumber, oldLines: [], newLines: [], isEndOfFile: false }
 }

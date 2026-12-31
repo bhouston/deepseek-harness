@@ -111,6 +111,9 @@ export function parseGrepArgs(args: { pattern: string; path?: string; include?: 
  *
  * @param input - the validated arguments.
  * @returns the complete ripgrep argument vector (excluding the binary itself).
+ * @ensures result[0] === '--json' && result[1] === '--regexp=' + input.pattern
+ * @ensures implies(input.include === undefined && input.path === undefined, result.length === 2)
+ * @ensures implies(input.path !== undefined, result[result.length - 1] === input.path && result[result.length - 2] === '--')
  */
 export function buildGrepCommand(input: GrepInput): string[] {
   const parts = ['--json', `--regexp=${input.pattern}`]
@@ -180,7 +183,10 @@ export function parseGrepMatches(stdout: string): GrepMatch[] {
   return matches
 }
 
-/** `match` / `matches` for a count. */
+/**
+ * `match` / `matches` for a count.
+ * @ensures (result === 'match') === (count === 1)
+ */
 function matchNoun(count: number): string {
   return count === 1 ? 'match' : 'matches'
 }
@@ -240,6 +246,7 @@ function formatRetainedGrep(retained: RetainedItems<GrepMatch>, spillRef?: Spill
  *
  * @param args - the raw tool arguments; `pattern`, `path`, and `include` feed the title.
  * @returns the generic card view (`kind: 'search'`) shown while the call runs.
+ * @ensures implies(args.path === undefined && args.include === undefined, result.title === 'Grep ' + args.pattern)
  */
 export function presentGrepCall(args: { pattern: string; path?: string; include?: string }): GenericCallView {
   const where = args.path !== undefined ? ` in ${args.path}` : ''

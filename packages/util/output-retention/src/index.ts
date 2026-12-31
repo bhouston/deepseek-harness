@@ -101,7 +101,10 @@ export interface RetentionNotice {
   omitted: Omitted
 }
 
-/** Assert a budget field is a non-negative integer (the retainer request contract). */
+/**
+ * Assert a budget field is a non-negative integer (the retainer request contract).
+ * @ensures Number.isInteger(value) && value >= 0
+ */
 function assertBudget(value: number, name: string): void {
   if (!Number.isInteger(value) || value < 0) {
     throw new Error(`${name} must be a non-negative integer`)
@@ -377,6 +380,8 @@ function concat(chunks: readonly Uint8Array[]): Uint8Array {
  * @param omitted The omission metadata from a retainer result.
  * @param unit The noun for the omitted quantity (`items`, `bytes`, `chars`, `lines`).
  * @returns A neutral clause (no trailing space), or `''` when nothing was omitted.
+ * @requires omitted.kind !== 'exact' || Number.isSafeInteger(omitted.count)
+ * @ensures (result === '') === (omitted.kind === 'none')
  */
 export function describeOmitted(omitted: Omitted, unit: RetentionNotice['unit']): string {
   switch (omitted.kind) {
@@ -421,6 +426,11 @@ export function formatRetentionNotice(
  * @param text The text to cap.
  * @param maxChars The maximum number of UTF-16 code units to retain.
  * @returns A prefix of `text` no longer than `maxChars`; the cut never introduces a lone high surrogate.
+ * @requires Number.isSafeInteger(maxChars) && maxChars >= 0
+ * @ensures result.length <= maxChars
+ * @ensures implies(text.length <= maxChars, result === text)
+ * @ensures implies(text.length > maxChars, result.length >= maxChars - 1)
+ * @ensures result === text.slice(0, result.length)
  */
 export function truncateWithoutSplittingSurrogatePair(text: string, maxChars: number): string {
   if (text.length <= maxChars) return text

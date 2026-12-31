@@ -57,6 +57,11 @@ async function win32(): Promise<Win32Bindings> {
   return bindings
 }
 
+/**
+ * @ensures implies(win32Code === 2 || win32Code === 3, result === 'ENOENT')
+ * @ensures implies(win32Code === 5, result === 'EACCES')
+ * @ensures implies(win32Code !== 2 && win32Code !== 3 && win32Code !== 5, result === 'EIO')
+ */
 function errnoCode(win32Code: number): string {
   switch (win32Code) {
     case ERROR_FILE_NOT_FOUND:

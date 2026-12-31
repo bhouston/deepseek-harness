@@ -40,7 +40,10 @@ export function createScheduleRecord(id: ScheduleId, title: string, prompt: stri
   }
 }
 
-/** Express a record's rule as editable timing; a one-shot retains its committed absolute target. */
+/**
+ * Express a record's rule as editable timing; a one-shot retains its committed absolute target.
+ * @ensures implies(record.kind === 'every', result.kind === 'every')
+ */
 function timingOf(record: ScheduleRecord): ScheduleTiming {
   switch (record.kind) {
     case 'after':

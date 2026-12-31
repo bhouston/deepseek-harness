@@ -108,12 +108,18 @@ function groupNumber(groups: Record<string, string | undefined>, name: string): 
   return Number(value)
 }
 
-/** Normalize an optional one-to-three digit fractional second to milliseconds. */
+/**
+ * Normalize an optional one-to-three digit fractional second to milliseconds.
+ * @ensures implies(value === undefined, result === 0)
+ */
 function fractionalMilliseconds(value: string | undefined): number {
   return value === undefined ? 0 : Number(value.padEnd(3, '0'))
 }
 
-/** Whether an integral epoch is inside the four-digit-year range. */
+/**
+ * Whether an integral epoch is inside the four-digit-year range.
+ * @ensures result === (Number.isSafeInteger(epoch) && epoch >= MIN_FOUR_DIGIT_YEAR_MS && epoch <= MAX_FOUR_DIGIT_YEAR_MS)
+ */
 function inFourDigitYearRange(epoch: number): boolean {
   return Number.isSafeInteger(epoch) && epoch >= MIN_FOUR_DIGIT_YEAR_MS && epoch <= MAX_FOUR_DIGIT_YEAR_MS
 }
@@ -234,6 +240,8 @@ export function fourDigitYearEpoch(value: string): InstantResult {
  * two constants, so the range has one owner.
  * @param epoch - Candidate epoch milliseconds.
  * @returns Whether the epoch is a safe integer inside the four-digit-year range.
+ * @ensures implies(result, Number.isSafeInteger(epoch))
+ * @ensures implies(result, epoch >= MIN_FOUR_DIGIT_YEAR_MS && epoch <= MAX_FOUR_DIGIT_YEAR_MS)
  */
 export function isFourDigitYearInstant(epoch: number): boolean {
   return inFourDigitYearRange(epoch)

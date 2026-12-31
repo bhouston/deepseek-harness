@@ -143,10 +143,20 @@ export interface GlobSample {
   total: number
 }
 
-/** Remove the displayed search-root prefix before choosing a top-level group. */
+/**
+ * Remove the displayed search-root prefix before choosing a top-level group.
+ * @requires separator.length === 1
+ * @ensures result.length <= path.length
+ * @ensures implies(root === '.' && !path.startsWith('.' + separator), result === path)
+ */
 function relativeToSearchRoot(path: string, root: string, separator: string): string {
   if (root === '.') return path.startsWith(`.${separator}`) ? path.slice(2) : path
   let rootEnd = root.length
+  /**
+   * @invariant 0 <= rootEnd && rootEnd <= root.length
+   * @invariant rootEnd === root.length || root[root.length - 1] === separator
+   * @decreases rootEnd
+   */
   while (rootEnd > 0 && root[rootEnd - 1] === separator) rootEnd -= 1
   const trimmedRoot = root.slice(0, rootEnd)
   if (trimmedRoot.length === 0) return stripLeadingSeparators(path, separator)
@@ -157,9 +167,20 @@ function relativeToSearchRoot(path: string, root: string, separator: string): st
   return path
 }
 
-/** Strip only separators recognized by the execution platform. */
+/**
+ * Strip only separators recognized by the execution platform.
+ * @requires separator.length === 1
+ * @ensures path.endsWith(result)
+ * @ensures !result.startsWith(separator)
+ * @ensures implies(!path.startsWith(separator), result === path)
+ */
 function stripLeadingSeparators(path: string, separator: string): string {
   let start = 0
+  /**
+   * @invariant 0 <= start && start <= path.length
+   * @invariant start === 0 || path[0] === separator
+   * @decreases path.length - start
+   */
   while (start < path.length && path[start] === separator) start += 1
   return path.slice(start)
 }
@@ -171,6 +192,9 @@ function stripLeadingSeparators(path: string, separator: string): string {
  * (one outside the workdir, which {@link toWorkdirRelative} leaves untouched)
  * groups by its first real name instead of collapsing every such path into one
  * empty group.
+ * @requires separator.length === 1
+ * @ensures !result.includes(separator)
+ * @ensures path.includes(result)
  */
 function topLevelSegment(path: string, separator: string): string {
   const trimmed = stripLeadingSeparators(path, separator)
@@ -233,6 +257,8 @@ export function sampleAcrossTopLevel(paths: readonly string[], maxItems: number,
  * @param seen - how many paths the complete result holds; always more than the page.
  * @param spillRef - the saved complete-result reference, or `undefined` when unsaved.
  * @returns the model-facing text.
+ * @requires Number.isSafeInteger(seen) && Number.isSafeInteger(sample.shown) && Number.isSafeInteger(sample.total)
+ * @ensures result !== ''
  */
 export function formatGlobOutput(sample: GlobSample, seen: number, spillRef: SpillRef | undefined): string {
   const basis = sample.total === seen
@@ -242,7 +268,12 @@ export function formatGlobOutput(sample: GlobSample, seen: number, spillRef: Spi
   return formatGlobPage(sample.items, seen, spillRef, basis)
 }
 
-/** Format one bounded page and the recovery path for its complete sorted result. */
+/**
+ * Format one bounded page and the recovery path for its complete sorted result.
+ * @requires Number.isSafeInteger(seen)
+ * @ensures result.startsWith(items.join('\n'))
+ * @ensures result !== ''
+ */
 function formatGlobPage(items: readonly string[], seen: number, spillRef: SpillRef | undefined, basis: string): string {
   const body = items.join('\n')
   const recovery = spillRef !== undefined
@@ -286,6 +317,7 @@ function globCardPage(paths: string[], caps: GlobToolCaps, root: string): { item
  *
  * @param args - the raw tool arguments; `pattern` and `path` feed the title.
  * @returns the generic card view (`kind: 'search'`) shown while the call runs.
+ * @ensures implies(args.path === undefined, result.title === 'Glob ' + args.pattern)
  */
 export function presentGlobCall(args: { pattern: string; path?: string }): GenericCallView {
   const where = args.path !== undefined ? ` in ${args.path}` : ''

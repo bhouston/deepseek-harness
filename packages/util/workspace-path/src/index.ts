@@ -31,7 +31,10 @@ export function listedWorkingDirectory<Id extends string>(
   return resolveWorkingDirectory(row?.projectionValues?.workingDirectory, row?.cwd)
 }
 
-/** Whether a path uses a Windows drive or UNC prefix. */
+/**
+ * Whether a path uses a Windows drive or UNC prefix.
+ * @ensures result === (/^[A-Za-z]:[/\\]/.test(value) || value.startsWith('\\\\'))
+ */
 function isWindowsStylePath(value: string): boolean {
   return /^[A-Za-z]:[/\\]/.test(value) || value.startsWith('\\\\')
 }
@@ -40,6 +43,9 @@ function isWindowsStylePath(value: string): boolean {
  * Drop the trailing `/` characters of a path.
  * @param path - path in any spelling.
  * @returns the path up to its last other character.
+ * @ensures path.startsWith(result) && !result.endsWith('/')
+ * @ensures implies(!path.endsWith('/'), result === path)
+ * @ensures implies(result === path, !path.endsWith('/'))
  */
 function withoutTrailingSlashes(path: string): string {
   let end = path.length
@@ -56,6 +62,9 @@ function withoutTrailingSlashes(path: string): string {
  * Drop the trailing `/` and `\\` characters of a path.
  * @param path - path in any spelling.
  * @returns the path up to its last other character.
+ * @ensures path.startsWith(result)
+ * @ensures result === '' || path[result.length - 1] !== '/' && path[result.length - 1] !== '\\'
+ * @ensures path === '' || path[path.length - 1] === '/' || path[path.length - 1] === '\\' || result === path
  */
 function withoutTrailingSeparators(path: string): string {
   let end = path.length
@@ -72,6 +81,10 @@ function withoutTrailingSeparators(path: string): string {
  * Whether a path is absolute in either spelling the Host accepts: POSIX (`/a/b`) or Windows drive or UNC.
  * @param path - the path to classify.
  * @returns `true` for an absolute path; `false` for a Workspace-relative one.
+ * @ensures implies(path.startsWith('/'), result)
+ * @ensures implies(path.startsWith('\\\\'), result)
+ * @ensures implies(result && !path.startsWith('/') && !path.startsWith('\\\\'), path.length >= 3 && path[1] === ':' && (path[2] === '/' || path[2] === '\\'))
+ * @ensures implies(/^[A-Za-z]:[/\\]/.test(path), result)
  */
 export function isAbsoluteWorkspacePath(path: string): boolean {
   return path.startsWith('/') || isWindowsStylePath(path)
@@ -79,9 +92,16 @@ export function isAbsoluteWorkspacePath(path: string): boolean {
 
 /**
  * Drop leading separators and leading `./` segments, in either separator spelling.
+ * @ensures path.endsWith(result)
+ * @ensures implies(path !== '' && path[0] !== '/' && path[0] !== '\\' && path[0] !== '.', result === path)
  */
 function withoutLeadingDotSegments(path: string): string {
   let start = 0
+  /**
+   * @invariant 0 <= start && start <= path.length
+   * @invariant start === 0 || path[0] === '/' || path[0] === '\\' || path[0] === '.'
+   * @decreases path.length - start
+   */
   while (start < path.length) {
     const separator = path[start] === '.' ? start + 1 : start
     if (separator >= path.length || (path[separator] !== '/' && path[separator] !== '\\')) break
@@ -95,6 +115,9 @@ function withoutLeadingDotSegments(path: string): string {
  * @param cwd - Session Workspace root, when known.
  * @param path - Absolute or Workspace-relative path; leading `./` segments are dropped when joining.
  * @returns an absolute path when a Workspace root is available, otherwise the original path.
+ * @ensures implies(cwd === undefined || cwd === '', result === path)
+ * @ensures implies(path.startsWith('/') || path.startsWith('\\\\'), result === path)
+ * @ensures result.length > 0 || path === ''
  */
 export function resolveWorkspacePath(cwd: string | undefined, path: string): string {
   if (isAbsoluteWorkspacePath(path)) return path
@@ -110,6 +133,7 @@ export function resolveWorkspacePath(cwd: string | undefined, path: string): str
  * UNC root matches regardless of case, a POSIX root only exactly.
  * @param root - the root, `/`-separated and without a trailing separator.
  * @returns whether a comparison of the two prefixes ignores case.
+ * @ensures result === (/^[A-Za-z]:\//.test(root) || root.startsWith('//'))
  */
 function caselessRoot(root: string): boolean {
   return /^[A-Za-z]:\//.test(root) || root.startsWith('//')
@@ -122,6 +146,10 @@ function caselessRoot(root: string): boolean {
  * @param root - the root, in either separator spelling.
  * @param path - the `/`-separated absolute path.
  * @returns the rest of the path, or `undefined` when it is not under the root.
+ * @ensures implies(result !== undefined, path.endsWith(result))
+ * @ensures implies(result !== undefined, result.length < path.length)
+ * @ensures implies(result !== undefined && root === '/', path === '/' + result)
+ * @ensures implies(root === '/', (result !== undefined) === path.startsWith('/'))
  */
 export function relativePathUnder(root: string, path: string): string | undefined {
   const prefix = `${root.replace(/\\/g, '/').replace(/\/+$/, '')}/`
@@ -160,6 +188,11 @@ export function relativeDirectoryUnder(root: string, path: string | undefined): 
  * @param path - Absolute or already-short display path.
  * @param home - Host account home; absent skips abbreviation.
  * @returns `~` or `~/…` for the POSIX home and its descendants, otherwise `path`.
+ * @ensures implies(home === undefined || home === '', result === path)
+ * @ensures implies(/^[A-Za-z]:[/\\]/.test(path) || path.startsWith('\\\\'), result === path)
+ * @ensures result === path || result.startsWith('~')
+ * @ensures implies(result !== path, result.length <= path.length)
+ * @ensures implies(home !== undefined && !home.endsWith('/') && home !== '' && path === home && home.startsWith('/'), result === '~')
  */
 export function abbreviateHomePath(path: string, home?: string): string {
   if (home === undefined || home === '') return path
@@ -176,6 +209,9 @@ export function abbreviateHomePath(path: string, home?: string): string {
  * Workspace-label surfaces use this helper instead of deriving another basename.
  * @param path - Workspace directory path using POSIX or Windows separators.
  * @returns the final segment, or an empty string for a separator-only path.
+ * @ensures implies(!path.includes('/') && !path.includes('\\'), result === path)
+ * @ensures result.length <= path.length
+ * @ensures implies(path !== '' && path[path.length - 1] !== '/' && path[path.length - 1] !== '\\', path.endsWith(result))
  */
 export function workspaceTitleOf(path: string): string {
   const trimmed = withoutTrailingSeparators(path)
@@ -191,6 +227,7 @@ export function workspaceTitleOf(path: string): string {
  * separator-only path, is all name.
  * @param path - file or directory path using POSIX or Windows separators.
  * @returns the directory prefix (possibly empty) and the final segment.
+ * @ensures implies(!path.includes('/') && !path.includes('\\'), result.directory === '' && result.name === path)
  */
 export function pathPartsOf(path: string): { readonly directory: string; readonly name: string } {
   const trimmed = withoutTrailingSeparators(path)
@@ -211,6 +248,7 @@ export * from './file-address.ts'
  * @param path - absolute path or path relative to `cwd`, in either separator spelling.
  * @param hostId - non-local execution host identifier; omit for the local filesystem.
  * @returns the `dsh-resource://file/session/…` address.
+ * @ensures result.startsWith('dsh-resource://file/session/')
  */
 export function fileAddressFor(
   sessionId: string,
@@ -226,6 +264,9 @@ export function fileAddressFor(
  * @param text - the path to shorten.
  * @param cwd - session workspace root; absent or empty leaves the path unchanged.
  * @returns the path relative to the workspace root, or unchanged when it is not rooted there.
+ * @ensures implies(cwd === undefined || cwd === '', result === text)
+ * @ensures text.endsWith(result)
+ * @ensures implies(cwd === '/', result === (text.startsWith('/') || text.startsWith('\\') ? text.slice(1) : text))
  */
 export function relativizeToCwd(text: string, cwd: string | undefined): string {
   if (cwd === undefined || cwd === '') return text

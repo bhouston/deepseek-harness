@@ -55,7 +55,10 @@ export interface LaunchEnvironmentSnapshot {
  * The map key one variable name resolves under. Windows treats environment
  * names case-insensitively; every other platform does not.
  * @param name - the variable name as written.
+ * @param platform - the `process.platform` whose rule applies.
  * @returns the key to store and look up by.
+ * @ensures implies(platform !== 'win32', result === name)
+ * @ensures implies(platform === 'win32', result === name.toUpperCase())
  */
 function lookupKey(name: string, platform: string): string {
   /* v8 ignore next -- native Windows coverage exercises the folding arm; POSIX covers the exact one */

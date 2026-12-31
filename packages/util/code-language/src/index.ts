@@ -174,6 +174,10 @@ const SHORT_BY_LANGUAGE: Readonly<Record<string, string>> = {
   groovy: 'groovy',
 }
 
+/**
+ * @ensures implies(!path.includes('.'), result === undefined)
+ * @ensures implies(!path.includes('/') && !path.includes('\\') && path.includes('.'), result === path.slice(path.lastIndexOf('.') + 1).toLowerCase())
+ */
 function extensionForPath(path: string): string | undefined {
   const slash = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'))
   const base = path.slice(slash + 1)

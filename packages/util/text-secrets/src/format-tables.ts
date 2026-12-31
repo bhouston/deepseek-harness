@@ -74,6 +74,9 @@ function charClasses(): Uint16Array {
   return classes
 }
 
+/**
+ * @ensures 0 <= result && result <= literal.length
+ */
 function overlap(literal: string, literals: readonly string[]): number {
   for (let size = literal.length - 1; size > 0; size--) {
     const suffix = literal.slice(-size)
@@ -101,6 +104,9 @@ function endingTables(literals: readonly string[]): Pick<FormatTables, 'ending' 
   return { ending, sharedEndings }
 }
 
+/**
+ * @ensures implies(literal === '', result === '')
+ */
 const escape = (literal: string): string => literal.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 
 /** Literal alternatives grouped by shared leading characters; groups only factor literals and add no quantifier. */

@@ -59,6 +59,9 @@ const SIMPLE_ESCAPES: Readonly<Record<string, string>> = {
 
 const CONTENT_ESCAPE = /[\\\u0000-\u001f]/u
 
+/**
+ * @ensures result === (c === ' ' || c === '\t' || c === '\n' || c === '\r')
+ */
 function isWhitespace(c: string): boolean {
   return c === ' ' || c === '\n' || c === '\r' || c === '\t'
 }

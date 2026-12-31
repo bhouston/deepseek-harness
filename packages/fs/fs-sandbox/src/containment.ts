@@ -17,10 +17,19 @@ function isMissing(error: unknown): boolean {
   return MISSING_CODES.has(code)
 }
 
+/**
+ * @ensures implies(caseSensitive, result === path)
+ * @ensures implies(!caseSensitive, result === path.toLowerCase())
+ */
 function comparablePath(path: string, caseSensitive: boolean): string {
   return caseSensitive ? path : path.toLowerCase()
 }
 
+/**
+ * @requires separator.length === 1
+ * @ensures implies(path === root, result)
+ * @ensures implies(path === '' && root !== '', !result)
+ */
 function isLexicallyUnder(path: string, root: string, caseSensitive: boolean, separator: string): boolean {
   const comparableTarget = comparablePath(path, caseSensitive)
   const comparableRoot = comparablePath(root, caseSensitive)

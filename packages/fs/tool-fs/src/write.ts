@@ -33,6 +33,7 @@ export function parseWriteArgs(args: { file_path: string; content: string }): { 
  * @param displayPath - the backend-resolved path rendered in the envelope's `<path>` element.
  * @param outcome - the write outcome; its `operation` selects the Created/Updated wording.
  * @returns the model-facing confirmation envelope (no file content is echoed back).
+ * @ensures result.startsWith('<path>' + displayPath + '</path>')
  */
 export function formatWriteOutput(displayPath: string, outcome: Pick<FsWriteOutcome, 'operation'>): string {
   const verb = outcome.operation === 'create' ? 'Created' : 'Updated'

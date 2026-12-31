@@ -78,7 +78,10 @@ async function openInBrowser(
 /** Native path-open intent; macOS distinguishes text editing from file association. */
 type PathOpenIntent = 'default' | 'association' | 'text-editor'
 
-/** Whether one environment marker is set to a non-empty value. */
+/**
+ * Whether one environment marker is set to a non-empty value.
+ * @ensures result === (value !== undefined && value.length > 0)
+ */
 function present(value: string | undefined): boolean {
   return value !== undefined && value !== ''
 }

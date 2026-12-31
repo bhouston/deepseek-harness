@@ -18,7 +18,11 @@ import { formatTables } from './format-tables.ts'
  */
 export type CredentialKind = 'private-key' | 'address-password' | 'prefixed-key'
 
-/** The name of a literal kind. */
+/**
+ * The name of a literal kind.
+ * @ensures (result === 'private-key') === (kind === KEY_BLOCK)
+ * @ensures (result === 'address-password') === (kind === ADDRESS)
+ */
 function kindName(kind: number): CredentialKind {
   if (kind === KEY_BLOCK) return 'private-key'
   return kind === ADDRESS ? 'address-password' : 'prefixed-key'
@@ -42,7 +46,11 @@ const BLOCK_END = 25
 const CANDIDATE_START = 26
 const MEMO_SIZE = 27
 
-/** `\s` above ASCII. */
+/**
+ * `\s` above ASCII.
+ * @ensures implies(code <= 0x7f, !result)
+ * @ensures implies(code === 0xa0 || code === 0x2003 || code === 0x3000 || code === 0xfeff, result)
+ */
 function isWideSpace(code: number): boolean {
   return code === 0xa0 || code === 0x1680 || (code >= 0x2000 && code <= 0x200a) || code === 0x2028 || code === 0x2029
     || code === 0x202f || code === 0x205f || code === 0x3000 || code === 0xfeff

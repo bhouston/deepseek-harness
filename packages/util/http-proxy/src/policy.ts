@@ -189,6 +189,7 @@ export function isSupportedProxyUrl(value: string): boolean {
  * @param own - what the scheme's own name supplied.
  * @param fallbacks - values to try in order when `own` is absent.
  * @returns the proxy URL for that scheme, or `undefined` for a direct connection.
+ * @ensures implies(own.kind === 'rejected', result === undefined)
  */
 function resolveScheme(own: ProxyCandidate, ...fallbacks: (string | undefined)[]): string | undefined {
   if (own.kind === 'accepted') return own.value
@@ -219,6 +220,8 @@ function withLoopback(noProxy: string | undefined): string {
  *
  * @param entry - one already-trimmed bypass entry.
  * @returns the entry's host and, when it carries one, its port.
+ * @ensures result.host.length <= entry.length
+ * @ensures implies(!entry.includes(':') && !entry.startsWith('['), result.host === entry && result.port === undefined)
  */
 function splitHostPort(entry: string): { host: string; port?: string } {
   if (entry.startsWith('[')) {

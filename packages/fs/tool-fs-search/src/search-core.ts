@@ -111,6 +111,9 @@ export interface SearchRunOutcome {
 /**
  * The retained stderr tail as a diagnostic excerpt, with a truncation note when
  * the subprocess seam dropped bytes.
+ * @ensures implies(stderrText === '', result === '')
+ * @ensures implies(stderrText.trim() !== '' && !truncated, result === stderrText.trim())
+ * @ensures implies(stderrText.trim() !== '' && truncated, result === stderrText.trim() + ' [stderr truncated]')
  */
 function stderrExcerpt(stderrText: string, truncated: boolean): string {
   const text = stderrText.trim()
@@ -174,6 +177,8 @@ const PARTIAL_SEARCH_NOTE = '(Incomplete result: ripgrep reported an error for p
  * @param text - the complete formatted result.
  * @param incomplete - the run's diagnostics, or `undefined` for a complete search.
  * @returns the result text; unchanged when every path was searched.
+ * @ensures result.startsWith(text)
+ * @ensures (result === text) === (incomplete === undefined)
  */
 export function withPartialDiagnostics(text: string, incomplete: string | undefined): string {
   if (incomplete === undefined) return text
