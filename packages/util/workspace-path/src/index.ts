@@ -9,6 +9,8 @@ import { sessionFileAddress } from './file-address.ts'
  * @param projected - Value received from the Session projection stream.
  * @param fallback - Original project directory or a previously listed value.
  * @returns A projected string, otherwise the fallback.
+ * @ensures typeof projected !== 'string' || result === projected
+ * @ensures typeof projected === 'string' || result === fallback
  */
 export function resolveWorkingDirectory(projected: unknown, fallback: string | undefined): string | undefined {
   return typeof projected === 'string' ? projected : fallback
