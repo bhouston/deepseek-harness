@@ -1,6 +1,7 @@
 import { findCounterexample } from '@verifyscript/core';
 import { abbreviateHomePath, resolveWorkingDirectory } from './packages/util/workspace-path/src/index.ts';
 import { isRecord } from './packages/schedule/schedule/src/domain.ts';
+import { buildGlobCommand, sampleAcrossTopLevel } from './packages/fs/tool-fs-search/src/glob.ts';
 
 const choices = [undefined, null, '', 'home', 0, false, {}, ['path']];
 const failure = findCounterexample(
@@ -41,3 +42,29 @@ const recordFailure = findCounterexample(
 );
 if (recordFailure) { console.error(recordFailure); process.exitCode = 1; }
 else console.log('No record counterexample in 5000 generated inputs.');
+// These glob properties have not been statically verified.
+const globPatterns = ['*.ts', 'src/*.ts', '**/*', '.git/*', '-x', '', 'dir/sub/file'];
+const globPaths = [undefined, '.', 'src', '-leading', '/absolute'];
+const globFailure = findCounterexample(
+  (integer) => ({ pattern: globPatterns[integer(0, globPatterns.length - 1)], path: globPaths[integer(0, globPaths.length - 1)] }),
+  (input) => {
+    const result = buildGlobCommand(input);
+    return result.includes('--files') && result.includes(`--glob=${input.pattern}`)
+      && (input.path === undefined || (result[result.length - 2] === '--' && result[result.length - 1] === input.path));
+  },
+  { numRuns: 5000 },
+);
+if (globFailure) { console.error(globFailure); process.exitCode = 1; }
+else console.log('No glob-command counterexample in 5000 generated inputs.');
+
+const pathSets = [[], ['a'], ['a/x', 'a/y', 'b/x'], ['x', 'y', 'z'], ['a/x', 'a/x', 'b/y'], ['/root/a', '/root/b']];
+const sampleFailure = findCounterexample(
+  (integer) => ({ paths: pathSets[integer(0, pathSets.length - 1)], maxItems: integer(0, 6) }),
+  ({ paths, maxItems }) => {
+    const result = sampleAcrossTopLevel(paths, maxItems);
+    return result.items.length <= paths.length && result.items.length <= maxItems && result.shown <= result.total;
+  },
+  { numRuns: 5000 },
+);
+if (sampleFailure) { console.error(sampleFailure); process.exitCode = 1; }
+else console.log('No glob-sampling counterexample in 5000 generated inputs.');
