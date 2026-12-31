@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "noEmit": true },
-  "include": ["packages/util/workspace-path/src/index.ts"]
+  "include": ["packages/util/workspace-path/src/index.ts", "packages/schedule/schedule/src/domain.ts"]
 }

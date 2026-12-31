@@ -1,5 +1,6 @@
 import { findCounterexample } from '@verifyscript/core';
 import { abbreviateHomePath, resolveWorkingDirectory } from './packages/util/workspace-path/src/index.ts';
+import { isRecord } from './packages/schedule/schedule/src/domain.ts';
 
 const choices = [undefined, null, '', 'home', 0, false, {}, ['path']];
 const failure = findCounterexample(
@@ -26,3 +27,17 @@ const abbreviationFailure = findCounterexample(
 );
 if (abbreviationFailure) { console.error(abbreviationFailure); process.exitCode = 1; }
 else console.log('No abbreviation counterexample in 5000 generated inputs.');
+const recordValues = [undefined, null, false, 0, NaN, '', 'x', [], [1], {}, { key: 1 }];
+const recordFailure = findCounterexample(
+  (integer) => ({ value: recordValues[integer(0, recordValues.length - 1)] }),
+  ({ value }) => {
+    const result = isRecord(value);
+    return (!result || value !== null)
+      && (!result || typeof value === 'object')
+      && (!result || !Array.isArray(value))
+      && (result || typeof value !== 'object' || value === null || Array.isArray(value));
+  },
+  { numRuns: 5000 },
+);
+if (recordFailure) { console.error(recordFailure); process.exitCode = 1; }
+else console.log('No record counterexample in 5000 generated inputs.');

@@ -105,6 +105,10 @@ export function ScheduleId(value: string): ScheduleIdType {
  * Narrow an unknown value to a non-array object.
  * @param value - Value to inspect.
  * @returns Whether the value is a non-null, non-array object.
+ * @ensures !result || value !== null
+ * @ensures !result || typeof value === 'object'
+ * @ensures !result || !Array.isArray(value)
+ * @ensures result || typeof value !== 'object' || value === null || Array.isArray(value)
  */
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
