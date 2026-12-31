@@ -111,7 +111,10 @@ export function relativeDirectoryUnder(root: string, path: string | undefined): 
  * Abbreviate a POSIX home directory for display.
  * @param path - Absolute or already-short display path.
  * @param home - Host account home; absent skips abbreviation.
- * @returns `~` or `~/…` for the POSIX home and its descendants, otherwise `path`.
+ * @returns ~ or ~/… for the POSIX home and its descendants, otherwise path.
+ * @ensures (home !== undefined && home !== '') || result === path
+ * @ensures result === path || result.startsWith('~')
+ * @ensures path !== '' || result === ''
  */
 export function abbreviateHomePath(path: string, home?: string): string {
   if (home === undefined || home === '') return path
