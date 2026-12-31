@@ -1,0 +1,4 @@
+{
+  "extends": "./verifyscript.tsconfig.json",
+  "compilerOptions": { "paths": {} }
+}
