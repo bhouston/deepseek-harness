@@ -4,9 +4,6 @@
     "noEmit": true,
     "noUncheckedIndexedAccess": false,
     "paths": {
-      "@deepseek-ai/cordis": [
-        "./vendor/cordis/src"
-      ],
       "@deepseek-ai/cosmokit": [
         "./vendor/cosmokit/src"
       ],
