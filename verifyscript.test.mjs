@@ -2,6 +2,7 @@ import { findCounterexample } from '@verifyscript/core';
 import { abbreviateHomePath, resolveWorkingDirectory } from './packages/util/workspace-path/src/index.ts';
 import { isRecord } from './packages/schedule/schedule/src/domain.ts';
 import { buildGlobCommand, sampleAcrossTopLevel } from './packages/fs/tool-fs-search/src/glob.ts';
+import { computeHunkDiffs, stoppedFromMeta } from './packages/fs/tool-fs/src/diff.ts';
 
 const choices = [undefined, null, '', 'home', 0, false, {}, ['path']];
 const failure = findCounterexample(
@@ -68,3 +69,24 @@ const sampleFailure = findCounterexample(
 );
 if (sampleFailure) { console.error(sampleFailure); process.exitCode = 1; }
 else console.log('No glob-sampling counterexample in 5000 generated inputs.');
+// These diff properties have not been statically verified.
+const diffTexts = ['', 'a', 'a\n', 'a\nb', '\n', '🙂\n'];
+const diffFailure = findCounterexample(
+  (integer) => ({ path: ['', 'file', 'dir/a'][integer(0, 2)], text: diffTexts[integer(0, diffTexts.length - 1)] }),
+  ({ path, text }) => computeHunkDiffs(path, text, text).length === 0,
+  { numRuns: 5000 },
+);
+if (diffFailure) { console.error(diffFailure); process.exitCode = 1; }
+else console.log('No equal-text diff counterexample in 5000 generated inputs.');
+
+const metadata = [undefined, null, false, [], {}, { stopped: true }, { stopped: false }, { stopped: 1 }, { stopped: 'true' }];
+const stoppedFailure = findCounterexample(
+  (integer) => ({ meta: metadata[integer(0, metadata.length - 1)] }),
+  ({ meta }) => {
+    const result = stoppedFromMeta(meta);
+    return result === (typeof meta === 'object' && meta !== null && !Array.isArray(meta) && meta.stopped === true);
+  },
+  { numRuns: 5000 },
+);
+if (stoppedFailure) { console.error(stoppedFailure); process.exitCode = 1; }
+else console.log('No stopped-flag counterexample in 5000 generated inputs.');
