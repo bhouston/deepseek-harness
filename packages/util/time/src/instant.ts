@@ -8,10 +8,10 @@
 import { Temporal } from '@js-temporal/polyfill'
 
 /** Inclusive lower epoch-millisecond bound of a four-digit-year RFC 3339 UTC instant. */
-export const MIN_FOUR_DIGIT_YEAR_MS = Date.parse('0001-01-01T00:00:00.000Z')
+export const MIN_FOUR_DIGIT_YEAR_MS = -62_135_596_800_000
 
 /** Inclusive upper epoch-millisecond bound of a four-digit-year RFC 3339 UTC instant. */
-export const MAX_FOUR_DIGIT_YEAR_MS = Date.parse('9999-12-31T23:59:59.999Z')
+export const MAX_FOUR_DIGIT_YEAR_MS = 253_402_300_799_999
 
 /** Canonical four-digit-year RFC 3339 UTC instant with mandatory milliseconds. */
 const UTC_INSTANT =

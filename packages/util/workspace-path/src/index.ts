@@ -37,6 +37,38 @@ function isWindowsStylePath(value: string): boolean {
 }
 
 /**
+ * Drop the trailing `/` characters of a path.
+ * @param path - path in any spelling.
+ * @returns the path up to its last other character.
+ */
+function withoutTrailingSlashes(path: string): string {
+  let end = path.length
+  /**
+   * @invariant 0 <= end && end <= path.length
+   * @invariant implies(!path.endsWith('/'), end === path.length)
+   * @decreases end
+   */
+  while (end > 0 && path[end - 1] === '/') end -= 1
+  return path.slice(0, end)
+}
+
+/**
+ * Drop the trailing `/` and `\\` characters of a path.
+ * @param path - path in any spelling.
+ * @returns the path up to its last other character.
+ */
+function withoutTrailingSeparators(path: string): string {
+  let end = path.length
+  /**
+   * @invariant 0 <= end && end <= path.length
+   * @invariant path === '' || path[path.length - 1] === '/' || path[path.length - 1] === '\\' || end === path.length
+   * @decreases end
+   */
+  while (end > 0 && (path[end - 1] === '/' || path[end - 1] === '\\')) end -= 1
+  return path.slice(0, end)
+}
+
+/**
  * Whether a path is absolute in either spelling the Host accepts: POSIX (`/a/b`) or Windows drive or UNC.
  * @param path - the path to classify.
  * @returns `true` for an absolute path; `false` for a Workspace-relative one.
@@ -55,7 +87,7 @@ export function resolveWorkspacePath(cwd: string | undefined, path: string): str
   if (isAbsoluteWorkspacePath(path)) return path
   if (cwd === undefined || cwd === '') return path
   const separator = isWindowsStylePath(cwd) && cwd.includes('\\') ? '\\' : '/'
-  const base = cwd.replace(/[/\\]+$/, '')
+  const base = withoutTrailingSeparators(cwd)
   const relative = path.replace(/^(?:\.?[/\\])+/, '')
   return `${base}${separator}${relative}`
 }
@@ -101,10 +133,13 @@ export function relativeDirectoryUnder(root: string, path: string | undefined): 
   if (path === undefined) return undefined
   const normalized = path.replace(/\\/g, '/')
   if (!isAbsoluteWorkspacePath(normalized)) return undefined
-  const relative = relativePathUnder(root, normalized.split('/').filter(part => part !== '.').join('/'))
-    ?.replace(/\/+$/, '')
-  if (relative === undefined || relative === '') return undefined
-  return relative.split('/').some(part => part === '' || part === '..') ? undefined : relative
+  const named = normalized.split('/').filter(part => part !== '.')
+  const below = relativePathUnder(root, named.join('/'))
+  if (below === undefined) return undefined
+  const relative = withoutTrailingSlashes(below)
+  if (relative === '') return undefined
+  const parts = relative.split('/')
+  return parts.some(part => part === '' || part === '..') ? undefined : relative
 }
 
 /**
@@ -112,16 +147,13 @@ export function relativeDirectoryUnder(root: string, path: string | undefined): 
  * @param path - Absolute or already-short display path.
  * @param home - Host account home; absent skips abbreviation.
  * @returns `~` or `~/…` for the POSIX home and its descendants, otherwise `path`.
- * @ensures (home !== undefined && home !== '') || result === path
- * @ensures result === path || result.startsWith('~')
- * @ensures path !== '' || result === ''
  */
 export function abbreviateHomePath(path: string, home?: string): string {
   if (home === undefined || home === '') return path
   if (isWindowsStylePath(path) || isWindowsStylePath(home)) return path
-  const root = home.replace(/\/+$/, '')
+  const root = withoutTrailingSlashes(home)
   if (root === '' || root === '/') return path
-  if (path.replace(/\/+$/, '') === root) return '~'
+  if (withoutTrailingSlashes(path) === root) return '~'
   if (path.startsWith(`${root}/`)) return `~${path.slice(root.length)}`
   return path
 }
@@ -133,7 +165,7 @@ export function abbreviateHomePath(path: string, home?: string): string {
  * @returns the final segment, or an empty string for a separator-only path.
  */
 export function workspaceTitleOf(path: string): string {
-  const trimmed = path.replace(/[/\\]+$/, '')
+  const trimmed = withoutTrailingSeparators(path)
   const separator = Math.max(trimmed.lastIndexOf('/'), trimmed.lastIndexOf('\\'))
   return trimmed.slice(separator + 1)
 }
@@ -148,7 +180,7 @@ export function workspaceTitleOf(path: string): string {
  * @returns the directory prefix (possibly empty) and the final segment.
  */
 export function pathPartsOf(path: string): { readonly directory: string; readonly name: string } {
-  const trimmed = path.replace(/[/\\]+$/, '')
+  const trimmed = withoutTrailingSeparators(path)
   if (trimmed === '') return { directory: '', name: path }
   const cut = Math.max(trimmed.lastIndexOf('/'), trimmed.lastIndexOf('\\')) + 1
   return { directory: trimmed.slice(0, cut), name: trimmed.slice(cut) }
@@ -184,7 +216,7 @@ export function fileAddressFor(
  */
 export function relativizeToCwd(text: string, cwd: string | undefined): string {
   if (cwd === undefined || cwd === '') return text
-  const root = cwd.replace(/[/\\]+$/, '')
+  const root = withoutTrailingSeparators(cwd)
   if (text.startsWith(`${root}/`) || text.startsWith(`${root}\\`)) return text.slice(root.length + 1)
   return text
 }

@@ -88,7 +88,7 @@ export function absoluteFileAddress(path: string): string {
 function parseHostQuery(address: string, suffixStart: number): string | undefined {
   if (suffixStart === -1 || address[suffixStart] !== '?') return undefined
   const hash = address.indexOf('#', suffixStart + 1)
-  const query = address.slice(suffixStart + 1, hash === -1 ? undefined : hash)
+  const query = address.slice(suffixStart + 1, hash === -1 ? address.length : hash)
   for (const part of query.split('&')) {
     if (!part.startsWith('host=')) continue
     const decoded = decodeURIComponent(part.slice(5))
