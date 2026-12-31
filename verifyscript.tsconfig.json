@@ -1,5 +1,55 @@
 {
   "extends": "./tsconfig.base.json",
-  "compilerOptions": { "noEmit": true },
-  "include": ["packages/util/workspace-path/src/index.ts", "packages/schedule/schedule/src/domain.ts"]
+  "compilerOptions": {
+    "noEmit": true,
+    "noUncheckedIndexedAccess": false,
+    "paths": {
+      "@deepseek-ai/cordis": [
+        "./vendor/cordis/src"
+      ],
+      "@deepseek-ai/cosmokit": [
+        "./vendor/cosmokit/src"
+      ],
+      "@deepseek-ai/dsh-util-*": [
+        "./packages/util/*/src/index.ts"
+      ],
+      "@deepseek-ai/dsh-*/types": [
+        "./packages/attachment/*/src/types.ts",
+        "./packages/core/*/src/types.ts",
+        "./packages/llm/*/src/types.ts",
+        "./packages/session/*/src/types.ts",
+        "./packages/workspace/*/src/types.ts"
+      ],
+      "@deepseek-ai/dsh-typert-*": [
+        "./packages/typert/*/src/index.ts"
+      ],
+      "@deepseek-ai/dsh-*": [
+        "./packages/util/*/src/index.ts",
+        "./packages/fs/*/src/index.ts",
+        "./packages/schedule/*/src/index.ts",
+        "./packages/core/*/src/index.ts",
+        "./packages/sandbox/*/src/index.ts",
+        "./packages/session/*/src/index.ts",
+        "./packages/storage/*/src/index.ts",
+        "./packages/attachment/*/src/index.ts",
+        "./packages/interaction/*/src/index.ts",
+        "./packages/spill/*/src/index.ts",
+        "./packages/subprocess/*/src/index.ts",
+        "./packages/workspace/*/src/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "verifyscript.d.ts",
+    "packages/fs/*/src",
+    "packages/schedule/schedule/src",
+    "packages/util/*/src"
+  ],
+  "exclude": [
+    "packages/fs/fs-exec-host",
+    "packages/fs/tool-fs/src/index.ts",
+    "packages/fs/tool-fs-search/src/index.ts",
+    "packages/schedule/schedule/src/index.ts",
+    "packages/schedule/schedule/src/runtime.ts"
+  ]
 }
