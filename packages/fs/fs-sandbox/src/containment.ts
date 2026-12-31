@@ -21,11 +21,11 @@ function comparablePath(path: string, caseSensitive: boolean): string {
   return caseSensitive ? path : path.toLowerCase()
 }
 
-function isLexicallyUnder(path: string, root: string, caseSensitive: boolean): boolean {
+function isLexicallyUnder(path: string, root: string, caseSensitive: boolean, separator: string): boolean {
   const comparableTarget = comparablePath(path, caseSensitive)
   const comparableRoot = comparablePath(root, caseSensitive)
   if (comparableTarget === comparableRoot) return true
-  const prefix = comparableRoot.endsWith(sep) ? comparableRoot : comparableRoot + sep
+  const prefix = comparableRoot.endsWith(separator) ? comparableRoot : comparableRoot + separator
   return comparableTarget.startsWith(prefix)
 }
 
@@ -60,7 +60,7 @@ export async function isPathUnder(
   root: string,
   caseSensitive = process.platform !== 'win32',
 ): Promise<boolean> {
-  if (isLexicallyUnder(path, root, caseSensitive)) return true
+  if (isLexicallyUnder(path, root, caseSensitive, sep)) return true
 
   const rootInfo = await statIfPresent(root)
   if (!rootInfo) return false

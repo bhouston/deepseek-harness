@@ -144,23 +144,23 @@ export interface GlobSample {
 }
 
 /** Remove the displayed search-root prefix before choosing a top-level group. */
-function relativeToSearchRoot(path: string, root: string): string {
-  if (root === '.') return path.startsWith(`.${sep}`) ? path.slice(2) : path
+function relativeToSearchRoot(path: string, root: string, separator: string): string {
+  if (root === '.') return path.startsWith(`.${separator}`) ? path.slice(2) : path
   let rootEnd = root.length
-  while (rootEnd > 0 && root[rootEnd - 1] === sep) rootEnd -= 1
+  while (rootEnd > 0 && root[rootEnd - 1] === separator) rootEnd -= 1
   const trimmedRoot = root.slice(0, rootEnd)
-  if (trimmedRoot.length === 0) return stripLeadingSeparators(path)
+  if (trimmedRoot.length === 0) return stripLeadingSeparators(path, separator)
   if (path === trimmedRoot) return ''
-  if (path.startsWith(`${trimmedRoot}${sep}`)) {
+  if (path.startsWith(`${trimmedRoot}${separator}`)) {
     return path.slice(trimmedRoot.length + 1)
   }
   return path
 }
 
 /** Strip only separators recognized by the execution platform. */
-function stripLeadingSeparators(path: string): string {
+function stripLeadingSeparators(path: string, separator: string): string {
   let start = 0
-  while (path[start] === sep) start += 1
+  while (start < path.length && path[start] === separator) start += 1
   return path.slice(start)
 }
 
@@ -172,9 +172,9 @@ function stripLeadingSeparators(path: string): string {
  * groups by its first real name instead of collapsing every such path into one
  * empty group.
  */
-function topLevelSegment(path: string): string {
-  const trimmed = stripLeadingSeparators(path)
-  const cut = trimmed.indexOf(sep)
+function topLevelSegment(path: string, separator: string): string {
+  const trimmed = stripLeadingSeparators(path, separator)
+  const cut = trimmed.indexOf(separator)
   return cut === -1 ? trimmed : trimmed.slice(0, cut)
 }
 
@@ -196,7 +196,7 @@ export function sampleAcrossTopLevel(paths: readonly string[], maxItems: number,
   const groups = new Map<string, string[]>()
   let active: ActiveGroup[] = []
   for (const path of paths) {
-    const key = topLevelSegment(relativeToSearchRoot(path, root))
+    const key = topLevelSegment(relativeToSearchRoot(path, root, sep), sep)
     const group = groups.get(key)
     if (group === undefined) {
       const items = [path]

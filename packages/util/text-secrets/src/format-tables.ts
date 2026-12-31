@@ -101,7 +101,7 @@ function endingTables(literals: readonly string[]): Pick<FormatTables, 'ending' 
   return { ending, sharedEndings }
 }
 
-const escape = (literal: string): string => literal.replace(/[.*+?^${}()|[\]\\/]/gu, '\\$&')
+const escape = (literal: string): string => literal.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 
 /** Literal alternatives grouped by shared leading characters; groups only factor literals and add no quantifier. */
 function alternation(literals: readonly string[]): string {

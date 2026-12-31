@@ -50,12 +50,24 @@ function encodeSegment(segment: string): string {
 
 /** Encode a `/`-separated path segment by segment. */
 function encodePath(path: string): string {
-  return path.split('/').map(encodeSegment).join('/')
+  const segments = path.split('/')
+  let encoded = encodeSegment(segments[0] ?? '')
+  for (let index = 1; index < segments.length; index += 1) encoded += `/${encodeSegment(segments[index] ?? '')}`
+  return encoded
 }
 
 /** Whether a decoded first path segment is a Windows drive (`C:`). */
 function isDriveSegment(segment: string | undefined): boolean {
   return segment !== undefined && /^[A-Za-z]:$/.test(segment)
+}
+
+/**
+ * Drop every leading `./` of a `/`-separated path.
+ */
+function withoutLeadingDots(path: string): string {
+  let start = 0
+  while (path.startsWith('./', start)) start += 2
+  return path.slice(start)
 }
 
 /**
@@ -66,7 +78,7 @@ function isDriveSegment(segment: string | undefined): boolean {
  * @returns the `dsh-resource://file/session/<sessionId>/<path>[?host=<hostId>]` address.
  */
 export function sessionFileAddress(sessionId: string, path: string, hostId?: string): string {
-  const normalized = path.replace(/\\/g, '/').replace(/^(?:\.\/)+/, '')
+  const normalized = withoutLeadingDots(path.replace(/\\/g, '/'))
   const query = hostId !== undefined && hostId.length > 0 ? `?host=${encodeURIComponent(hostId)}` : ''
   return `${FILE_ADDRESS_PREFIX}session/${encodeSegment(sessionId)}/${encodePath(normalized)}${query}`
 }

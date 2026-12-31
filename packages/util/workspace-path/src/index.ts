@@ -78,6 +78,19 @@ export function isAbsoluteWorkspacePath(path: string): boolean {
 }
 
 /**
+ * Drop leading separators and leading `./` segments, in either separator spelling.
+ */
+function withoutLeadingDotSegments(path: string): string {
+  let start = 0
+  while (start < path.length) {
+    const separator = path[start] === '.' ? start + 1 : start
+    if (separator >= path.length || (path[separator] !== '/' && path[separator] !== '\\')) break
+    start = separator + 1
+  }
+  return path.slice(start)
+}
+
+/**
  * Resolve a Workspace-relative path into the Host-facing spelling used by path operations.
  * @param cwd - Session Workspace root, when known.
  * @param path - Absolute or Workspace-relative path; leading `./` segments are dropped when joining.
@@ -88,7 +101,7 @@ export function resolveWorkspacePath(cwd: string | undefined, path: string): str
   if (cwd === undefined || cwd === '') return path
   const separator = isWindowsStylePath(cwd) && cwd.includes('\\') ? '\\' : '/'
   const base = withoutTrailingSeparators(cwd)
-  const relative = path.replace(/^(?:\.?[/\\])+/, '')
+  const relative = withoutLeadingDotSegments(path)
   return `${base}${separator}${relative}`
 }
 

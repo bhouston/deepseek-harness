@@ -57,9 +57,9 @@ export interface LaunchEnvironmentSnapshot {
  * @param name - the variable name as written.
  * @returns the key to store and look up by.
  */
-function lookupKey(name: string): string {
+function lookupKey(name: string, platform: string): string {
   /* v8 ignore next -- native Windows coverage exercises the folding arm; POSIX covers the exact one */
-  return process.platform === 'win32' ? name.toUpperCase() : name
+  return platform === 'win32' ? name.toUpperCase() : name
 }
 
 /** One layer's raw contents, as {@link createLaunchEnvironmentSnapshot} receives them. */
@@ -82,11 +82,11 @@ export function createLaunchEnvironmentSnapshot(layers: readonly LaunchEnvironme
   for (const layer of layers) {
     bySource.set(layer.source, {
       ...layer.path === undefined ? {} : { path: layer.path },
-      values: new Map(Object.entries(layer.values).map(([name, value]) => [lookupKey(name), value])),
+      values: new Map(Object.entries(layer.values).map(([name, value]) => [lookupKey(name, process.platform), value])),
     })
   }
   const getFrom = (name: string, sources: readonly LaunchEnvironmentSource[]): LaunchEnvironmentEntry | undefined => {
-    const key = lookupKey(name)
+    const key = lookupKey(name, process.platform)
     for (const source of SOURCE_ORDER) {
       if (!sources.includes(source)) continue
       const layer = bySource.get(source)

@@ -240,7 +240,10 @@ export function npmFileSourceOrder(configured: readonly NpmFileSource[], preferr
  * @returns the encoded path.
  */
 export function encodePath(path: string): string {
-  return path.split('/').map(encodeURIComponent).join('/')
+  const segments = path.split('/')
+  let encoded = encodeURIComponent(segments[0] ?? '')
+  for (let index = 1; index < segments.length; index += 1) encoded += `/${encodeURIComponent(segments[index] ?? '')}`
+  return encoded
 }
 
 const NPM_FILE_URLS: Record<NpmFileSource, (name: string, version: string, path: string) => string> = {

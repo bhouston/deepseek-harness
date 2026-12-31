@@ -15,7 +15,7 @@ const DELETE = '*** Delete File: '
 const UPDATE = '*** Update File: '
 
 /** Rust uses Unicode White_Space (all in the BMP); JavaScript trim also removes BOM. */
-const WHITE_SPACE = /\p{White_Space}/u
+const WHITE_SPACE = /[\t-\r \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/
 
 /** Syntax failure with a one-based line in the original input, including any wrapper. */
 export class PatchParseError extends Error {

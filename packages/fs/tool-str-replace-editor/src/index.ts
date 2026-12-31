@@ -53,15 +53,18 @@ function matchOffsets(content: string, search: string): number[] {
 }
 
 function lineNumbersAt(content: string, offsets: readonly number[]): number[] {
+  const numbers: number[] = []
   let line = 1
   let cursor = 0
-  return offsets.map((offset) => {
-    while (cursor < offset) {
+  for (let index = 0; index < offsets.length; index += 1) {
+    const offset = offsets[index] ?? 0
+    while (cursor < offset && cursor < content.length) {
       if (content[cursor] === '\n') line += 1
       cursor += 1
     }
-    return line
-  })
+    numbers.push(line)
+  }
+  return numbers
 }
 
 class MutationPolicy {

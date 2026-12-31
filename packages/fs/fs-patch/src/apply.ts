@@ -6,7 +6,8 @@
 
 import type { ApplyHunksResult, PatchHunk } from './types.ts'
 
-const WHITE_SPACE = /\p{White_Space}/u
+/** Unicode White_Space, all in the BMP. */
+const WHITE_SPACE = /[\t-\r \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/
 
 function trimWhitespace(value: string, leading: boolean): string {
   let start = 0
@@ -20,10 +21,10 @@ function trimWhitespace(value: string, leading: boolean): string {
 
 function normalizePunctuation(value: string): string {
   return trimWhitespace(value, true)
-    .replace(/[\u2010-\u2015\u2212]/gu, '-')
-    .replace(/[\u2018-\u201B]/gu, "'")
-    .replace(/[\u201C-\u201F]/gu, '"')
-    .replace(/[\u00A0\u2002-\u200A\u202F\u205F\u3000]/gu, ' ')
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/[\u2018-\u201B]/g, "'")
+    .replace(/[\u201C-\u201F]/g, '"')
+    .replace(/[\u00A0\u2002-\u200A\u202F\u205F\u3000]/g, ' ')
 }
 
 const MATCH_PASSES = [
