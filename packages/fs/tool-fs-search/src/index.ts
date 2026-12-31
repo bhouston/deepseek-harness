@@ -93,7 +93,10 @@ export const Config: z<Config> = z.object({
 /** The shape after schemastery applied the defaults. */
 type ResolvedConfig = Required<Config>
 
-/** Every search cap counts items/bytes/milliseconds — a positive integer, or retention and timeout arithmetic misbehaves silently. */
+/**
+ * Every search cap counts items/bytes/milliseconds — a positive integer, or retention and timeout arithmetic misbehaves silently.
+ * @ensures Number.isInteger(value) && value >= 1
+ */
 function assertPositiveInteger(name: string, value: number): void {
   if (!Number.isInteger(value) || value < 1) {
     throw new Error(`tool-fs-search: ${name} must be a positive integer`)

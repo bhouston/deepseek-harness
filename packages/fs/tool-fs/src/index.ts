@@ -71,7 +71,10 @@ function resolveConfig(config: ParsedConfig): ResolvedConfig {
   return { ...config, applyPatch: config.applyPatch ?? config.edit }
 }
 
-/** Every read cap counts lines/chars/bytes — a positive integer, or windowing arithmetic misbehaves silently. */
+/**
+ * Every read cap counts lines/chars/bytes — a positive integer, or windowing arithmetic misbehaves silently.
+ * @ensures Number.isInteger(value) && value >= 1
+ */
 function assertPositiveInteger(name: string, value: number): void {
   if (!Number.isInteger(value) || value < 1) {
     throw new Error(`tool-fs: ${name} must be a positive integer`)

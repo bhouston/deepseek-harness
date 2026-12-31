@@ -13,6 +13,10 @@ function drain(size: number): { readonly milliseconds: number; readonly checksum
   return { milliseconds: performance.now() - started, checksum }
 }
 
+/**
+ * @requires values.length >= 1 && values.every(value => !Number.isNaN(value))
+ * @ensures values.some(value => value === result)
+ */
 function median(values: readonly number[]): number {
   const ordered = values.toSorted((left, right) => left - right)
   return ordered[Math.floor(ordered.length / 2)] as number

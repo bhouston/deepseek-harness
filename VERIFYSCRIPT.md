@@ -7,7 +7,7 @@ pnpm install --frozen-lockfile
 pnpm verify
 ```
 
-The check needs no build and reports 89 verified functions and no diagnostics. It takes about two minutes.
+The check needs no build and reports 93 verified functions and no diagnostics. It takes about two minutes.
 
 - `verifyscript.tsconfig.json` selects the checked folders and reads workspace packages from their sources.
 - `verifyscript.d.ts` describes the workspace packages outside those folders.

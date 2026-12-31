@@ -289,7 +289,10 @@ function present(title: string, kind: 'read' | 'other', rawInput?: unknown): Gen
   return { card: 'generic', title, kind, ...rawInput === undefined ? {} : { rawInput } }
 }
 
-/** Stable error for failures not safe to expose. */
+/**
+ * Stable error for failures not safe to expose.
+ * @ensures result.code === 'internal_error' && result.message !== ''
+ */
 function internalError(): InternalScheduleError {
   return { code: 'internal_error', message: 'The schedule operation failed.' }
 }
