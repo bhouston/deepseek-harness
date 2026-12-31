@@ -1,6 +1,6 @@
 import { findCounterexample } from '@verifyscript/core';
 import { abbreviateHomePath, resolveWorkingDirectory } from './packages/util/workspace-path/src/index.ts';
-import { isRecord } from './packages/schedule/schedule/src/domain.ts';
+import { acceptedDecision, isRecord, ScheduleId, scheduleTitle } from './packages/schedule/schedule/src/domain.ts';
 import { buildGlobCommand, sampleAcrossTopLevel } from './packages/fs/tool-fs-search/src/glob.ts';
 import { computeHunkDiffs, stoppedFromMeta } from './packages/fs/tool-fs/src/diff.ts';
 
@@ -90,3 +90,23 @@ const stoppedFailure = findCounterexample(
 );
 if (stoppedFailure) { console.error(stoppedFailure); process.exitCode = 1; }
 else console.log('No stopped-flag counterexample in 5000 generated inputs.');
+// These schedule properties have not been statically verified.
+const titles = ['task', '  task  ', 'x'.repeat(120), '𐐀', 't\n'];
+const titleFailure = findCounterexample(
+  (integer) => ({ title: titles[integer(0, titles.length - 1)] }),
+  ({ title }) => {
+    const result = scheduleTitle(title);
+    return result === title.trim() && result.length > 0 && result.length <= 120;
+  },
+  { numRuns: 5000 },
+);
+if (titleFailure) { console.error(titleFailure); process.exitCode = 1; }
+else console.log('No schedule-title counterexample in 5000 generated inputs.');
+
+const identityFailure = findCounterexample(
+  (integer) => ({ value: ['', 'id', '  ', '日'][integer(0, 3)], epoch: integer(-1000000, 1000000) }),
+  ({ value, epoch }) => ScheduleId(value) === value && acceptedDecision('daily', epoch) === epoch,
+  { numRuns: 5000 },
+);
+if (identityFailure) { console.error(identityFailure); process.exitCode = 1; }
+else console.log('No schedule-identity counterexample in 5000 generated inputs.');
