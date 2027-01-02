@@ -260,8 +260,8 @@
     "verify": "vsc"
   },
   "devDependencies": {
-    "@verifyscript/core": "0.0.24",
-    "verifyscript": "0.0.24",
+    "@verifyscript/core": "0.0.26",
+    "verifyscript": "0.0.26",
     "@deepseek-ai/dsh-typert-api-extractor": "workspace:*",
     "@deepseek-ai/dsh-tool-cua": "workspace:*",
     "@deepseek-ai/dsh-hooks-claude-code": "workspace:*",
