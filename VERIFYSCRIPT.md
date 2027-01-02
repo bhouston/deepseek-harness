@@ -1,13 +1,13 @@
 # VerifyScript study
 
-This branch adds [VerifyScript](https://verifyscript.org) 0.0.24 contracts to the packages that parse and compute the most: `packages/schedule`, `packages/util` and `packages/fs`. The rest of the project is not studied.
+This branch adds [VerifyScript](https://verifyscript.org) contracts to the packages that parse and compute the most: `packages/schedule`, `packages/util` and `packages/fs`. The rest of the project is not studied.
 
 ```bash
-pnpm install --frozen-lockfile
+pnpm install --frozen-lockfile --ignore-scripts
 pnpm verify
 ```
 
-The check needs no build and reports 97 verified functions and no diagnostics. It takes about two minutes.
+The batch review verified 88 of the 97 tracked contract proofs. The remaining 9 proofs are still unresolved. The check needs no build.
 
 - `verifyscript.tsconfig.json` selects the checked folders and reads workspace packages from their sources.
 - `verifyscript.d.ts` describes the workspace packages outside those folders.
